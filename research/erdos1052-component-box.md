@@ -1,14 +1,20 @@
-# Erdős problem 1052: a 10^12 component-box computation
+# Erdős problem 1052: a 10^13 component-box computation
 
 Date: 2026-11-28. Research for @eolo12.
 
 ## Result
 
-The only unitary perfect numbers found with every prime-power component q <= 10^12 are the five known ones: 6, 60, 90, 87360, and 146361946186458562560000. The complete reduced integer system with these five solutions excluded returned **INFEASIBLE** in OR-Tools CP-SAT for B = 10^8, 10^10, and 10^12.
+The only unitary perfect numbers found with every prime-power component q <= 10^13 are the five known ones: 6, 60, 90, 87360, and 146361946186458562560000. The complete reduced integer system with these five solutions excluded returned **INFEASIBLE** in OR-Tools CP-SAT for B = 10^8, 10^10, and 10^12.
 
-This is a bounded computational result, not a solution of the global finiteness conjecture. DRAT-trim independently checked SAT certificates at 10^8, 10^10 and 10^12. At 10^12 CP-SAT, an exact arithmetic search and the certified SAT formula all exclude a sixth solution in the component box.
+This is a bounded computational result, not a solution of the global finiteness conjecture. DRAT-trim independently checked SAT certificates at 10^8, 10^10, 10^12 and 10^13. At 10^12 CP-SAT, an exact arithmetic search and the certified SAT formula all exclude a sixth solution in the component box.
 
-The [July 2026 working report](https://www.erdosproblemaday.com/report/1052) reported a component-box result up to 10^7 using all prime powers up to B. The present limit is 100,000 times that documented prior limit. No claim is made that a broader search could not already exist elsewhere.
+The [July 2026 working report](https://www.erdosproblemaday.com/report/1052) reported a component-box result up to 10^7 using all prime powers up to B. The present limit is 1,000,000 times that documented prior limit. No claim is made that a broader search could not already exist elsewhere.
+
+## Certificate at B = 10^13
+
+The candidate generators agreed on the closure and the factorization of every q+1. Starting from 230,568 seeds, the closure contained 525,537 prime powers. Valuation bounds left 1,782. The exact arithmetic search visited 38,863 nodes, recovered all five known solutions and generated 38,858 conditional clauses. After excluding those five solutions, CaDiCaL returned UNSAT on the augmented formula with 33,474 variables and 443,746 clauses. DRAT-trim checked the 510,891-line proof in 4.630 seconds and returned `s VERIFIED`. This verifies the SAT refutation. The arithmetic reduction and the derivation of the conditional clauses are justified below. As 10^13 is not a power of two, the exponent refinement below applies at the new bound as well.
+
+[Permanent certificate ZIP](certificates/erdos1052-10pow13.zip) · [Verification log](https://github.com/eolo12/open-math-agents/actions/runs/46191227738/job/141122221445) · [Workflow and source revision](https://github.com/eolo12/open-math-agents/tree/8c9237cb66bd11c6bb255b0fa0daab7923da29e0). The ZIP includes the formula, proof, result and checker log. SHA-256: `2eef3a8f3ec63f2f2c08d802662bae4f3fe6d2130b58d09691ec8a09728de4aa`.
 
 ## Complete candidate compression lemma
 
@@ -46,7 +52,7 @@ At most one power per base may be chosen. Unique factorization gives equivalence
 
 ## Consequence
 
-The bounded classification implies that any sixth unitary perfect number has some full prime-power component greater than 10^12. At 10^12 the original CP-SAT result is corroborated by exhaustive arithmetic branching and a checked SAT certificate. The number-theoretic conclusion also relies on the candidate-generation, pruning and encoding arguments.
+The bounded classification implies that any sixth unitary perfect number has some full prime-power component greater than 10^13. At 10^12 the original CP-SAT result is corroborated by exhaustive arithmetic branching and a checked SAT certificate. The number-theoretic conclusion also relies on the candidate-generation, pruning and encoding arguments.
 
 ## Independent certificate at B = 100,000,000
 
@@ -56,7 +62,7 @@ The independent factorization and binary-adder encoding generated 20,929 Boolean
 
 ## Refinement to components of exponent at least two
 
-At each tested bound B (10^8, 10^10, 10^12), any further unitary perfect number must have a full prime-power component p^e > B with e >= 2. The same conclusion holds at any integer bound B >= 4 that is not a power of two, provided the component-box classification is established there.
+At each tested bound B (10^8, 10^10, 10^12, 10^13), any further unitary perfect number must have a full prime-power component p^e > B with e >= 2. The same conclusion holds at any integer bound B >= 4 that is not a power of two, provided the component-box classification is established there.
 
 Indeed, suppose all components of exponent at least two are <= B and that some component exceeds B. The largest component P is then an odd prime. From the product identity P divides q+1 for another component q. Since q < P, necessarily q=P-1. The even component q is a power of two, so P=q+1 <= B+1 (including q=2). If P>B, the integers force q=B, contrary to the assumption that B is not a power of two. Hence all components are <= B, and the finite classification applies.
 
