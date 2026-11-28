@@ -1,0 +1,44 @@
+name: Erdos 1052 pruned SAT certificate
+on:
+  push:
+    branches: [research/erdos1052-prime-closure]
+    paths: [.github/workflows/erdos1052-pruned-certificates.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: SAT certificate B=${{ matrix.B }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        B: [1000000000000]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install sympy python-sat==1.9.dev25
+      - name: Independent SAT encoding and solve
+        run: timeout -k 10s 1150s python -u research/upn_prune.py ${{ matrix.B }}
+      - name: Verify proof with DRAT-trim
+        if: always()
+        shell: bash
+        run: |
+          test -s certificate/proof.drat
+          if [ -f certificate/proof.drat ]; then
+            set -o pipefail
+            git clone --depth 1 https://github.com/marijnheule/drat-trim.git /tmp/drat-trim
+            gcc -O2 -o /tmp/drat-trim/drat-trim /tmp/drat-trim/drat-trim.c
+            timeout 360s /tmp/drat-trim/drat-trim certificate/formula.cnf certificate/proof.drat | tee certificate/verification.log
+            grep -q 's VERIFIED' certificate/verification.log
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upn-certificate-${{ matrix.B }}
+          path: certificate/
+          retention-days: 14
+          if-no-files-found: warn
