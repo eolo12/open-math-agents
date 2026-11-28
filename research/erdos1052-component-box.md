@@ -6,7 +6,7 @@ Date: 2026-11-28. Research for @eolo12.
 
 The only unitary perfect numbers found with every prime-power component q <= 10^12 are the five known ones: 6, 60, 90, 87360, and 146361946186458562560000. The complete reduced integer system with these five solutions excluded returned **INFEASIBLE** in OR-Tools CP-SAT for B = 10^8, 10^10, and 10^12.
 
-This is a bounded computational result, not a solution of the global finiteness conjecture. Infeasibility is solver-dependent at this stage; independent SAT certification is planned.
+This is a bounded computational result, not a solution of the global finiteness conjecture. A second SAT encoding and a separate DRAT checker verified the bound of 10^8. The two larger certificates are being tested.
 
 The [July 2026 working report](https://www.erdosproblemaday.com/report/1052) reported a component-box result up to 10^7 using all prime powers up to B. The present limit is 100,000 times that documented prior limit. No claim is made that a broader search could not already exist elsewhere.
 
@@ -46,4 +46,10 @@ At most one power per base may be chosen. Unique factorization gives equivalence
 
 ## Consequence
 
-Assuming correctness of the reported integer solver computation, any sixth unitary perfect number has some prime-power component > 10^12. The proof of completeness of candidate compression is elementary; the finite nonexistence claim still requires independent proof certification for the strongest evidential status.
+Assuming correctness of the reported integer solver computation, any sixth unitary perfect number has some prime-power component > 10^12. The proof of completeness of candidate compression is elementary; the 10^12 result currently rests on the integer solver.
+
+## Independent certificate at B = 100,000,000
+
+The independent factorization and binary-adder encoding generated 20,929 Boolean variables and 127,229 clauses. CaDiCaL returned UNSAT and wrote a 455,790-line proof. DRAT-trim returned `s VERIFIED` in 3.874 seconds. This certifies infeasibility of the encoded formula. The candidate compression argument above connects the formula to the number-theoretic question.
+
+[Certificate job and log](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107273718)
