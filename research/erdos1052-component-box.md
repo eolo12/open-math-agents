@@ -6,7 +6,7 @@ Date: 2026-11-28. Research for @eolo12.
 
 The only unitary perfect numbers found with every prime-power component q <= 10^12 are the five known ones: 6, 60, 90, 87360, and 146361946186458562560000. The complete reduced integer system with these five solutions excluded returned **INFEASIBLE** in OR-Tools CP-SAT for B = 10^8, 10^10, and 10^12.
 
-This is a bounded computational result, not a solution of the global finiteness conjecture. A second SAT encoding and a separate DRAT checker verified the bound of 10^8. The two larger certificates are being tested.
+This is a bounded computational result, not a solution of the global finiteness conjecture. DRAT-trim independently checked SAT certificates at 10^8 and 10^10. At 10^12 CP-SAT returned INFEASIBLE. The certificate attempts for that bound are linked below.
 
 The [July 2026 working report](https://www.erdosproblemaday.com/report/1052) reported a component-box result up to 10^7 using all prime powers up to B. The present limit is 100,000 times that documented prior limit. No claim is made that a broader search could not already exist elsewhere.
 
@@ -46,7 +46,7 @@ At most one power per base may be chosen. Unique factorization gives equivalence
 
 ## Consequence
 
-Assuming correctness of the reported integer solver computation, any sixth unitary perfect number has some prime-power component > 10^12. The proof of completeness of candidate compression is elementary; the 10^12 result currently rests on the integer solver.
+The bounded classification implies that any sixth unitary perfect number has some full prime-power component greater than 10^12. At 10^12 the computational evidence currently comes from CP-SAT. The number-theoretic conclusion also relies on the candidate-generation, pruning and encoding arguments.
 
 ## Independent certificate at B = 100,000,000
 
@@ -60,4 +60,17 @@ At each tested bound B (10^8, 10^10, 10^12), any further unitary perfect number 
 
 Indeed, suppose all components of exponent at least two are <= B and that some component exceeds B. The largest component P is then an odd prime. From the product identity P divides q+1 for another component q. Since q < P, necessarily q=P-1. The even component q is a power of two, so P=q+1 <= B+1 (including q=2). If P>B, the integers force q=B, contrary to the assumption that B is not a power of two. Hence all components are <= B, and the finite classification applies.
 
-The 10^8 instance has an independently checked SAT certificate. The 10^12 instance inherits the verification status of its underlying finite classification.
+## Independent certificates at the two larger bounds
+
+At B = 10^10, DRAT-trim returned `s VERIFIED` in 204.009 seconds on the unpruned formula. The unpruned trillion-bound attempt timed out. [Ten-billion job](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107274010) · [Original trillion-bound attempt](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107273977)
+
+To reduce the trillion-bound formula, let S initially be the full candidate closure. For a prime r let U(r) be the sum of v_r(q+1) over all q in S and let M(r) be the largest exponent of a component of base r in S (zero if absent). Write d(r)=1 for r=2 and zero otherwise.
+
+* If q=p^e belongs to a solution contained in S, the left side of the product identity must supply e+d(p) factors of p. Thus U(p) >= e+d(p).
+* For every prime r dividing q+1, the selected components can absorb at most M(r)+d(r) factors of r on the right. Thus v_r(q+1) <= M(r)+d(r).
+
+Removing candidates that fail either test preserves every solution contained in S, including when several candidates are removed simultaneously. Induction justifies repeating the two tests to a fixed point. At B = 10^12, 28 rounds reduced 183,284 candidates to 1,346. All five known tuples survived. The program compared the two candidate generators and all factorizations before pruning.
+
+[Filter implementation](upn_prune.py) · [Pruned binary-adder job](https://github.com/eolo12/open-math-agents/actions/runs/46188355123/job/141113249983)
+
+The [unary-threshold encoding](upn_unary_certificate.py) represents each sum by its successive threshold bits up to one above the largest possible demand. The final bit detects overflow. For each prime and each threshold k, the sum reaches k exactly when a selected base option demands at least k. Each of the five known tuples was checked locally against all 281,467 clauses before inserting the five exclusions. [Unary certificate job](https://github.com/eolo12/open-math-agents/actions/runs/46189542471/job/141116960029)
