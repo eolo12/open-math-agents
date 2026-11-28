@@ -1,0 +1,48 @@
+name: AP frontier exact SAT experiment
+on:
+  push:
+    branches:
+      - research/ap-exact-frontier
+    paths:
+      - .github/workflows/ap-exact-frontier.yml
+permissions:
+  contents: read
+jobs:
+  solve:
+    name: Exact k=${{ matrix.k }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        k: [4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install public SAT solver
+        run: |
+          python -m pip install python-sat
+          python -m pip show python-sat
+      - name: Solve fixed cardinality problem
+        run: python research/ap_exact_sat.py --k ${{ matrix.k }} --seconds 1380
+      - name: Independently verify UNSAT certificate if produced
+        if: always()
+        shell: bash
+        run: |
+          if [ -f result/frontier.drat ]; then
+            set -o pipefail
+            git clone --depth 1 https://github.com/marijnheule/drat-trim.git /tmp/drat-trim
+            gcc -O2 -o /tmp/drat-trim/drat-trim /tmp/drat-trim/drat-trim.c
+            timeout 180s /tmp/drat-trim/drat-trim result/frontier.cnf result/frontier.drat | tee result/verification.log
+          fi
+      - name: Preserve reproducible output and available proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ap-frontier-k${{ matrix.k }}
+          path: result/
+          if-no-files-found: warn
+          retention-days: 7
