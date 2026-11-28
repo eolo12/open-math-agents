@@ -22,7 +22,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install sympy python-sat==1.9.dev25
       - name: Independent SAT encoding and solve
-        run: timeout -k 10s 1150s python -u research/upn_unary_certificate.py ${{ matrix.B }}
+        run: timeout -k 10s 1150s python -u research/upn_abundance_certificate.py ${{ matrix.B }}
       - name: Verify proof with DRAT-trim
         if: always()
         shell: bash
