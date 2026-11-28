@@ -53,3 +53,11 @@ Assuming correctness of the reported integer solver computation, any sixth unita
 The independent factorization and binary-adder encoding generated 20,929 Boolean variables and 127,229 clauses. CaDiCaL returned UNSAT and wrote a 455,790-line proof. DRAT-trim returned `s VERIFIED` in 3.874 seconds. This certifies infeasibility of the encoded formula. The candidate compression argument above connects the formula to the number-theoretic question.
 
 [Certificate job and log](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107273718)
+
+## Refinement to components of exponent at least two
+
+At each tested bound B (10^8, 10^10, 10^12), any further unitary perfect number must have a full prime-power component p^e > B with e >= 2. The same conclusion holds at any integer bound B >= 4 that is not a power of two, provided the component-box classification is established there.
+
+Indeed, suppose all components of exponent at least two are <= B and that some component exceeds B. The largest component P is then an odd prime. From the product identity P divides q+1 for another component q. Since q < P, necessarily q=P-1. The even component q is a power of two, so P=q+1 <= B+1 (including q=2). If P>B, the integers force q=B, contrary to the assumption that B is not a power of two. Hence all components are <= B, and the finite classification applies.
+
+The 10^8 instance has an independently checked SAT certificate. The 10^12 instance inherits the verification status of its underlying finite classification.
