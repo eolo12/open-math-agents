@@ -73,6 +73,8 @@ Removing candidates that fail either test preserves every solution contained in 
 
 [Filter implementation](upn_prune.py) · [Pruned binary-adder job](https://github.com/eolo12/open-math-agents/actions/runs/46188355123/job/141113249983)
 
+The standalone unary run completed the solver step, but its DRAT checker step failed. The successful verification below uses the additional exact arithmetic cuts.
+
 The [unary-threshold encoding](upn_unary_certificate.py) represents each sum by its successive threshold bits up to one above the largest possible demand. The final bit detects overflow. For each prime and each threshold k, the sum reaches k exactly when a selected base option demands at least k. Each of the five known tuples was checked locally against all 281,467 clauses before inserting the five exclusions. [Unary certificate job](https://github.com/eolo12/open-math-agents/actions/runs/46189542471/job/141116960029)
 
 ## Exact arithmetic search at B = 10^12
@@ -89,4 +91,4 @@ The complete tree visited 14,289 nodes and recovered the five listed integers. T
 
 After excluding the five solutions, CaDiCaL returned UNSAT for 24,416 Boolean variables and 295,756 clauses. DRAT-trim returned `s VERIFIED` in 2.021 seconds on the 240,017-line proof. This certificate checks the augmented formula. Interpreting it as a number-theoretic result relies on the validity of the arithmetic cuts, valuation filters, closure and encoding described above.
 
-[Certificate archive](https://github.com/eolo12/open-math-agents/actions/runs/46190419301/artifacts/15281560845) (GitHub retention until 2026-12-12), SHA-256 `f9154c0c602f5ee8e92d1ff8e66e671afaacddffd587ca87ab4c36b290f382b5`. To regenerate, check out commit `10f385aa944b1af87408d921c7c7ab28df77e8e5` and follow the pinned run's workflow commands.
+[Permanent certificate archive in this repository](certificates/erdos1052-trillion.zip) (includes the CNF, DRAT proof, solver result and checker log), SHA-256 `f9154c0c602f5ee8e92d1ff8e66e671afaacddffd587ca87ab4c36b290f382b5`. To regenerate, check out commit `10f385aa944b1af87408d921c7c7ab28df77e8e5` and follow the pinned run's workflow commands.
