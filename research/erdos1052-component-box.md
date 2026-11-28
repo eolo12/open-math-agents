@@ -6,7 +6,7 @@ Date: 2026-11-28. Research for @eolo12.
 
 The only unitary perfect numbers found with every prime-power component q <= 10^12 are the five known ones: 6, 60, 90, 87360, and 146361946186458562560000. The complete reduced integer system with these five solutions excluded returned **INFEASIBLE** in OR-Tools CP-SAT for B = 10^8, 10^10, and 10^12.
 
-This is a bounded computational result, not a solution of the global finiteness conjecture. DRAT-trim independently checked SAT certificates at 10^8 and 10^10. At 10^12 CP-SAT returned INFEASIBLE. The certificate attempts for that bound are linked below.
+This is a bounded computational result, not a solution of the global finiteness conjecture. DRAT-trim independently checked SAT certificates at 10^8, 10^10 and 10^12. At 10^12 CP-SAT, an exact arithmetic search and the certified SAT formula all exclude a sixth solution in the component box.
 
 The [July 2026 working report](https://www.erdosproblemaday.com/report/1052) reported a component-box result up to 10^7 using all prime powers up to B. The present limit is 100,000 times that documented prior limit. No claim is made that a broader search could not already exist elsewhere.
 
@@ -46,7 +46,7 @@ At most one power per base may be chosen. Unique factorization gives equivalence
 
 ## Consequence
 
-The bounded classification implies that any sixth unitary perfect number has some full prime-power component greater than 10^12. At 10^12 the computational evidence currently comes from CP-SAT. The number-theoretic conclusion also relies on the candidate-generation, pruning and encoding arguments.
+The bounded classification implies that any sixth unitary perfect number has some full prime-power component greater than 10^12. At 10^12 the original CP-SAT result is corroborated by exhaustive arithmetic branching and a checked SAT certificate. The number-theoretic conclusion also relies on the candidate-generation, pruning and encoding arguments.
 
 ## Independent certificate at B = 100,000,000
 
@@ -62,7 +62,7 @@ Indeed, suppose all components of exponent at least two are <= B and that some c
 
 ## Independent certificates at the two larger bounds
 
-At B = 10^10, DRAT-trim returned `s VERIFIED` in 204.009 seconds on the unpruned formula. The unpruned trillion-bound attempt timed out. [Ten-billion job](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107274010) · [Original trillion-bound attempt](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107273977)
+At B = 10^10, DRAT-trim returned `s VERIFIED` in 204.009 seconds on the unpruned formula. Both the unpruned and valuation-pruned binary-adder trillion-bound attempts timed out. [Ten-billion job](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107274010) · [Original trillion-bound attempt](https://github.com/eolo12/open-math-agents/actions/runs/46186433056/job/141107273977)
 
 To reduce the trillion-bound formula, let S initially be the full candidate closure. For a prime r let U(r) be the sum of v_r(q+1) over all q in S and let M(r) be the largest exponent of a component of base r in S (zero if absent). Write d(r)=1 for r=2 and zero otherwise.
 
@@ -74,3 +74,19 @@ Removing candidates that fail either test preserves every solution contained in 
 [Filter implementation](upn_prune.py) · [Pruned binary-adder job](https://github.com/eolo12/open-math-agents/actions/runs/46188355123/job/141113249983)
 
 The [unary-threshold encoding](upn_unary_certificate.py) represents each sum by its successive threshold bits up to one above the largest possible demand. The final bit detects overflow. For each prime and each threshold k, the sum reaches k exactly when a selected base option demands at least k. Each of the five known tuples was checked locally against all 281,467 clauses before inserting the five exclusions. [Unary certificate job](https://github.com/eolo12/open-math-agents/actions/runs/46189542471/job/141116960029)
+
+## Exact arithmetic search at B = 10^12
+
+Every solution has one even component, 2^a. The search starts once for each surviving choice of a (1 through 39). At a node with selected components Q, let R be the exact product of (q+1)/q over Q. If R exceeds 2, the branch is impossible. If R equals 2, Q is a solution and each strict extension has ratio greater than 2.
+
+Each additional odd component contributes at least one factor of 2 on the left of the product identity. At most L = a+1 − sum of v_2(q+1) over Q can therefore be added. Discard options with an already selected base, insufficient exponent for the existing incoming valuation, or an incoming contribution that already overfills a selected base. These are necessary tests for extensions of Q. Among available odd powers at most 500, take the smallest power of each distinct base in increasing order, up to L terms. Multiply R by their abundance ratios. For every remaining slot multiply by 501/500, an upper bound both for unused slots and for the ratio of any power above 500. If this upper bound is below 2, the branch is impossible. All comparisons are integer cross-products.
+
+When an incoming prime has no selected base, every continuation must select one of its eligible powers. When a selected base still needs incoming valuation, every continuation must select a donor. If the sum of all eligible donors is already too small, the branch is impossible. The search can instead branch on a short prefix of small eligible powers when skipping that prefix would put the upper abundance bound below 2. Within each list, branching on the first selected option makes the cases disjoint. Each descent adds a component, so the tree terminates.
+
+The complete tree visited 14,289 nodes and recovered the five listed integers. The implementation also emits each necessary branch condition as a clause, giving 14,284 conditional clauses. As a separate check, direct enumeration of all subsets of prime powers at bounds 4, 8, 12, 16 and 24 reproduced the tree results. At the trillion bound all five known assignments satisfied the augmented formula before their exclusion.
+
+[Arithmetic search and clause generator](upn_abundance_certificate.py) · [Trillion-bound GitHub run](https://github.com/eolo12/open-math-agents/actions/runs/46190419301/job/141119689958)
+
+After excluding the five solutions, CaDiCaL returned UNSAT for 24,416 Boolean variables and 295,756 clauses. DRAT-trim returned `s VERIFIED` in 2.021 seconds on the 240,017-line proof. This certificate checks the augmented formula. Interpreting it as a number-theoretic result relies on the validity of the arithmetic cuts, valuation filters, closure and encoding described above.
+
+[Certificate archive](https://github.com/eolo12/open-math-agents/actions/runs/46190419301/artifacts/15281560845) (GitHub retention until 2026-12-12), SHA-256 `f9154c0c602f5ee8e92d1ff8e66e671afaacddffd587ca87ab4c36b290f382b5`. To regenerate, check out commit `10f385aa944b1af87408d921c7c7ab28df77e8e5` and follow the pinned run's workflow commands.
