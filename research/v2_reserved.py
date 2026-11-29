@@ -1,6 +1,8 @@
 """Reserve one odd prime power in an exact fixed-exponent search."""
 from math import gcd, prod
 from itertools import chain
+from functools import lru_cache
+from sympy import isprime, perfect_power, primerange
 from upn_fixed_v2 import factors, is_prime_power
 
 # Only divisibility matters. The verifier checks every supplied divisor.
@@ -13,13 +15,33 @@ SEEDS = {1: P+1, 2: P**2+1, 8: P**8+1,
          100: 26839450452425832474211216442785669194808252882}
 
 
-def search(a, p, step, first, source=None):
+def search(a, p, step, first, source=None, fixed_components=(), known_sigma=None):
     # The reserved exponent is step times an odd positive integer >= first/step.
     assert a>0 and step>0 and first>0 and first % (2*step) == step
     assert factors(p) == {p: 1}
-    assert (2**a+1) % p == 0 and p%4 == 1
+    initial_n, initial_s, slots = 2**a, 2**a+1, a
+    for q in fixed_components:
+        assert q>1 and len(factors(q))==1 and gcd(initial_n*p,q)==1
+        initial_n *= q
+        initial_s *= q+1
+        slots -= ((q+1)&-(q+1)).bit_length()-1
+    assert initial_s % p == 0 and p%4 == 1 and slots>=0
+    if known_sigma is None: known_sigma = initial_s
+    assert known_sigma>0 and initial_s % known_sigma==0
+    forgotten = initial_s//known_sigma
     if source is None: source = p**step+1
     assert source > 0 and (p**step+1) % source == 0
+    hidden = forgotten * ((p**step+1)//source)
+    if hidden>1:
+        for small in primerange(2,10001):
+            while hidden % small == 0: hidden //= small
+
+    @lru_cache(maxsize=4096)
+    def extra_bases(value):
+        if value==1:return 0
+        if isprime(value) or perfect_power(value):return 1
+        return 2
+
     stride = p**(2*step)
     found, nodes = set(), 0
 
@@ -42,13 +64,33 @@ def search(a, p, step, first, source=None):
         high=2*n*minimum*slots//upper_gap
         if low>high:return
         available=2*n
-        required=s*source
+        required=(s//forgotten)*source
         g=gcd(available,required)
         required//=g
         while required%p==0:required//=p
         if gcd(required,n)>1:return
         demands=factors(required)
         if len(demands)>slots:return
+        # Strip every prime that could already be paid by known bases.
+        # The remaining divisor needs independently represented prime bases.
+        rest = hidden
+        shared = gcd(rest, n*p*required)
+        while shared>1:
+            rest //= shared
+            shared = gcd(rest,shared)
+        extra = extra_bases(rest)
+        if extra:
+            free = slots-len(demands)-extra
+            if free<0:return
+            floor = max(10001,low)
+            top = s*(minimum+1)*(floor+1)**extra
+            bottom = n*minimum*floor**extra
+            for base,exponent in demands.items():
+                power = base**exponent
+                while power<low:power*=base
+                top *= power+1
+                bottom *= power
+            if top*(low+1)**free < 2*bottom*low**free:return
         if slots==1:
             # The last r contributes exactly one factor 2. Every odd prime
             # in r+1 divides the unspent part of 2*n or is p.
@@ -118,7 +160,7 @@ def search(a, p, step, first, source=None):
             cost=((q+1)&-(q+1)).bit_length()-1
             if cost<=slots and q%p and gcd(n,q)==1 and is_prime_power(q):
                 visit(n*q,s*(q+1),q+2,slots-cost,minimum)
-    visit(2**a,2**a+1,3,a,p**first)
+    visit(initial_n,initial_s,3,slots,p**first)
     return nodes,sorted(found)
 
 
