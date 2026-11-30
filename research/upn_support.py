@@ -1,7 +1,9 @@
 """Check zero, one or two remaining prime bases outside a given support."""
 from math import gcd
+from functools import lru_cache
 from sympy import isprime, perfect_power
-from upn_fixed_v2 import is_prime_power
+from upn_fixed_v2 import is_prime_power, factors
+from upn_tail_support import covers, tail_divides, tail_product
 
 
 def valuation(x):
@@ -23,7 +25,15 @@ def bounded_powers(first, base, low, high):
         power *= base
 
 
-def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits):
+@lru_cache(maxsize=1024)
+def tail_common(tails,bits):
+    common=0
+    for p,d in tails:
+        common=gcd(common,tail_product(p,d,bits))
+    return common
+
+
+def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits, tails=(), inside=True):
     """False excludes this leaf. True includes all inconclusive outcomes.
 
     u/v bounds the fixed and mandatory factors' combined abundance. Any
@@ -32,18 +42,32 @@ def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits
     """
     if extras not in (1, 2):
         raise ValueError("expected one or two extra components")
-    if u*(floor+1)**extras >= 2*v*floor**extras:
+    if u>=2*v:
+        return True
+    if not tails and inside and u*(floor+1)**extras >= 2*v*floor**extras:
         return True
 
     # One outside base x. The other possible extras are inside support.
-    top = u*(floor+1)**(extras-1)
-    bottom = v*floor**(extras-1)
+    top = u*(floor+1)**(extras-1) if inside else u
+    bottom = v*floor**(extras-1) if inside else v
+    if top>=2*bottom:
+        return True
     available = 2*n//gcd(numerator, 2*n)
-    for x in range(low | 1, top//(2*bottom-top)+1, 2):
+    high_one=top//(2*bottom-top)
+    shared_one=tail_common(tails,bits)
+    if tails and shared_one==1:
+        one_options=()
+    elif tails and 1<shared_one<2**64:
+        one_options=(x for p in factors(shared_one) for x in bounded_powers(p,p,low,high_one))
+    elif (tails or not inside) and high_one-low>1000000:
+        return True
+    else:
+        one_options=range(low | 1,high_one+1,2)
+    for x in one_options:
         if valuation(x+1) > slack or gcd(x,support) != 1 or not is_prime_power(x):
             continue
         unpaid = (x+1)//gcd(x+1, available)
-        if gcd(unpaid,n) == 1 and outside_part(unpaid,support) == 1:
+        if gcd(unpaid,n) == 1 and outside_part(unpaid,support) == 1 and covers(tails,x,bits):
             return True
     if extras == 1:
         return False
@@ -63,6 +87,10 @@ def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits
         if gcd(unpaid,n) > 1:
             continue
         need = outside_part(unpaid,support)
+        remaining_tails=tuple((p,d) for p,d in tails if not tail_divides(p,d,x,bits))
+        shared=tail_common(remaining_tails,bits)
+        if remaining_tails and shared==1:
+            continue
         lower = max(x+2,(2*n*x-1)//gap)
         deficit = 2*v*x-u*(x+1)
         upper = u*(x+1)//deficit if deficit > 0 else 1 << bits
@@ -74,7 +102,11 @@ def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits
             base = int((perfect_power(need) or (need,1))[0])
             if not isprime(base):
                 continue
+            if remaining_tails and shared%base:
+                continue
             options = bounded_powers(need,base,lower,upper)
+        elif remaining_tails and 1<shared<2**64:
+            options=(y for p in factors(shared) for y in bounded_powers(p,p,lower,upper))
         else:
             if upper-lower > 30000:
                 return True
@@ -85,6 +117,6 @@ def possible(n, sigma, low, u, v, support, numerator, extras, floor, slack, bits
             required = numerator*(x+1)*(y+1)
             fixed = n*x*y
             unpaid = required//gcd(required,2*fixed)
-            if gcd(unpaid,fixed) == 1 and outside_part(unpaid,support) == 1:
+            if gcd(unpaid,fixed) == 1 and outside_part(unpaid,support) == 1 and covers(tails,x*y,bits):
                 return True
     return False
