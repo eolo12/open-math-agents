@@ -3,6 +3,7 @@ from functools import cache
 from math import gcd, prod
 from sympy import factorint, isprime, perfect_power, primerange
 from v2_ceiling import exclude
+from upn_support import possible
 from upn_fixed_v2 import is_prime_power
 
 TRIAL = 10000
@@ -58,21 +59,33 @@ def prime_product(primes):
 
 
 SECOND_TRIAL = 500000
-SECOND_PRODUCT = prime_product(list(primerange(TRIAL+1,SECOND_TRIAL+1)))
+SUPPORT_TRIAL = 2500000
 
 
 @cache
-def refine(x):
+def trial_product(bound):
+    return prime_product(list(primerange(TRIAL+1,bound+1)))
+
+
+@cache
+def refine(x, bound):
     remainder=x
-    while (g:=gcd(remainder,SECOND_PRODUCT))>1:
+    while (g:=gcd(remainder,trial_product(bound)))>1:
         remainder//=g
     known=set(factorint(x//remainder))
+    if bound == SUPPORT_TRIAL:
+        # Verified divisors encountered in 109^64+1 and 37^16+1.
+        for p in (4375937,5566657,1108161677126609953):
+            while remainder%p == 0:
+                known.add(p)
+                remainder //= p
     if any(p>=2**64 or not isprime(p) or x%p for p in known):
         raise ArithmeticError("invalid refinement")
     return known,remainder
 
 
-def verify(extra, use_refinement=False):
+def verify(extra, use_refinement=False, check_support=False):
+    refinement_bound = SUPPORT_TRIAL if check_support else SECOND_TRIAL
     fixed = (2**18,3,5,7,13)+tuple(extra)
     n, s = prod(fixed), prod(x+1 for x in fixed)
     if s >= 2*n:
@@ -124,19 +137,25 @@ def verify(extra, use_refinement=False):
                 return
             top*=q+1
             bottom*=q
-        floor=max((SECOND_TRIAL if refined else TRIAL)+1,low)
+        floor=max((refinement_bound if refined else TRIAL)+1,low)
         if top*(floor+1)**anonymous*(low+1)**free < 2*bottom*floor**anonymous*low**free:
             return
         if use_refinement and not todo and not refined:
             fresh=set()
             residues=[]
             for x in rough:
-                kn,r=refine(x)
+                kn,r=refine(x, refinement_bound)
                 fresh.update(kn)
                 if r>1:residues.append(r)
             walk(fresh-set(selected)-fixed_bases,selected,tuple(residues),numerator,slots,True)
             return
         if not todo:
+            if check_support and refined and free in (1,2):
+                support = n*prod(bases)*prod(rough)
+                feasible = possible(n,s,low,top*(floor+1)**anonymous,bottom*floor**anonymous,
+                                    support,numerator,free,floor,slots-anonymous,BITS)
+                if not feasible:
+                    return
             holes+=1
             return
         p=max(todo)
