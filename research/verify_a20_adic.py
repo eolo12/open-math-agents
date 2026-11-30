@@ -23,6 +23,15 @@ def emin(d):
     return e
 
 
+def primitive_order(p, d):
+    """Is ord_p(17) = 2*d*t for an odd t > 1?"""
+    if p in (2, 17):
+        return False
+    from sympy import n_order
+    o = n_order(17, p)
+    return o % (2*d) == 0 and (o//(2*d)) % 2 == 1 and o > 2*d
+
+
 def extra_capacity(q, d):
     """Max of v17(q**f+1)-v17(q**d+1) over f = d*m, m odd, q**f < 2**BITS."""
     if d < 0 or q == 17 or (q**d+1) % 17:
@@ -57,6 +66,7 @@ def verify(prefix, cutoff=32, debug=False, adic=True):
     nodes = holes = 0
     counts=Counter()
     adic_cut=[0]
+    zsig_cut=[0]
 
     def walk(todo, selected, rough, numerator, slots, refined=False):
         nonlocal nodes, holes
@@ -125,6 +135,17 @@ def verify(prefix, cutoff=32, debug=False, adic=True):
                         residues.append(v)
                 walk(fresh-set(selected)-fixed,selected,tuple(residues),numerator,slots,True)
                 return
+            if adic and 17 in selected and 0 < selected[17] < 18 and not rough:
+                # e = d*m with m odd and m >= 3 (e >= 18). For an odd prime
+                # r | m, a primitive prime divisor of 17**(2*d*r)-1 divides
+                # 17**e+1 (Zsigmondy) and has multiplicative order 2*d*r.
+                # Unless a represented base has such an order, it is one more
+                # base, consuming one free slot (all bases cost >= 1 slot).
+                d17 = selected[17]
+                if not any(primitive_order(p, d17) for p in bases|fixed):
+                    if free < 1:
+                        zsig_cut[0] += 1
+                        return
             if adic and 17 in selected:
                 carried = vp(numerator, 17)
                 carried += sum(extra_capacity(q, d) for q, d in selected.items())
@@ -176,5 +197,5 @@ def verify(prefix, cutoff=32, debug=False, adic=True):
 
     walk(set(factors(missing)),{},(),s,21-((s&-s).bit_length()-1))
     if debug:
-        print('adic cuts',adic_cut[0])
+        print('adic cuts',adic_cut[0],'zsigmondy cuts',zsig_cut[0])
     return nodes,holes,dict(counts)
