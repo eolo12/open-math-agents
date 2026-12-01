@@ -552,7 +552,7 @@ theorem a25_root_big {r d : ℕ} (hr : r.Prime) (hd : d.Prime) (hd2 : d ≠ 2) (
   have h4 : d * 4 ∣ r - 1 := by rw [← hu4', ← hu]; exact hor
   have h2r := hr.two_le
   have h5 := Nat.le_of_dvd (by omega) h4
-  clear ho2d ho4d hor hu hu4 hu4' hdo
+  clear ho2d ho4d hor hu hu4 hu4'
   omega
 
 /-- Steps 1 to 3 combined: every simple prime `p` with `3 ∣ p + 1` is at least `3885`. -/
