@@ -80,14 +80,16 @@ Classical.choice, Quot.sound):
   (single-prime cores c ≠ 9, and cores with at least two primes) by the
   existence of a *forced-prime certificate*. Every odd prime outside c
   dividing σ*(c) is forced into S. So is every odd prime outside c dividing
-  1 + f for an f already forced. If some odd prime q outside c divides
-  σ*(c) ∏_{forced}(1 + f) at least twice, there is no completion at all,
-  because q occurs once on the right side. H1 of both reductions is proved
-  in Lean by one general theorem.
+  1 + f for an f already forced. Let X = σ*(c) ∏_{forced}(1 + f). If an
+  odd prime q outside c divides X at least twice (q occurs once on the
+  right side), or a prime q of c divides X more than v_q(c) times, there
+  is no completion at all. H1 of both reductions is proved in Lean by one
+  general theorem.
 
 `research/upn_forced_cert.py` finds and checks the certificates. Among
 prime powers p^e with 3 ≤ p < 300 and p^e < 300^3, 152 of 172 cores are
 certified. The survivors are 3^2 (proved separately), 3^3, 3^4, 3^5,
 3^7, 3^11, 3^13, 5^2, 5^4 (Wall's number), 7^3, 7^4, 11^2, 11^4, 13^3,
-31^2, 139^2, 179^2, 181^2, 199^2 and 271^2. The open steps H2 now ask
+31^2, 139^2, 179^2, 181^2, 199^2 and 271^2. Among all odd powerful
+cores c < 10^6, 639 of 766 are certified. The open steps H2 now ask
 only about cores without a certificate.

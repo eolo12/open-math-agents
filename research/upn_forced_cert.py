@@ -2,10 +2,12 @@
 
 For an odd powerful core c, every odd prime outside c dividing sigma*(c) lies in S, and so does every
 odd prime outside c dividing 1 + f for an f already forced. A certificate is the forced list L (in
-order of discovery) and an odd prime q outside c with q^2 | sigma*(c) * prod_{x in L} (1 + x).
+order of discovery) and an odd prime q such that q^(v_q(c)+1) divides X = sigma*(c) * prod_{x in L} (1 + x),
+with q^2 | X when q does not divide c.
 Such a core has no completion (proved in Lean in proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R1.H1.lean).
 
-Usage: python3 research/upn_forced_cert.py N   (prime powers p^e < N^3 with 3 <= p < N)
+Usage: python3 research/upn_forced_cert.py N [M]
+  prime powers p^e < N^3 with 3 <= p < N; with M, also all odd powerful cores c < M.
 """
 import sys
 from collections import Counter
@@ -27,7 +29,7 @@ def certificate(fc):
     val = Counter(factorint(odd_part(sig)))
     L, queue = [], sorted(q for q in val if q not in pf)
     while True:
-        bad = [q for q, k in val.items() if q not in pf and k >= 2]
+        bad = [q for q, k in val.items() if k >= (fc[q] + 1 if q in pf else 2)]
         if bad:
             return L, min(bad)
         if not queue or len(L) > 300:
@@ -51,7 +53,9 @@ def check(c, L, q):
     for x in L:
         assert x % 2 and c % x and (D * prod) % x == 0 and len(factorint(x)) == 1
         prod *= 1 + x
-    assert q % 2 and c % q and (D * prod) % (q * q) == 0
+    v = fc.get(q, 0)
+    assert q % 2 and (D * prod) % (q ** (v + 1)) == 0
+    assert c % q == 0 or (D * prod) % (q * q) == 0
     return True
 
 
@@ -71,3 +75,18 @@ if __name__ == "__main__":
             e += 1
     print(dict(stats))
     print("no certificate:", " ".join(survivors))
+    if len(sys.argv) > 2:
+        M, stats, survivors = int(sys.argv[2]), Counter(), []
+        for c in range(9, M, 2):
+            fc = factorint(c)
+            if any(e < 2 for e in fc.values()):
+                continue
+            cert = certificate(fc)
+            if cert:
+                check(c, *cert)
+                stats["certified"] += 1
+            else:
+                stats["no certificate"] += 1
+                survivors.append(c)
+        print(f"odd powerful cores below {M}:", dict(stats))
+        print("first without certificate:", survivors[:40])

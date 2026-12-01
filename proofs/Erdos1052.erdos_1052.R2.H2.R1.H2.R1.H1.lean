@@ -5,9 +5,10 @@ import Mathlib
 -- Strategy. Let D = sigma*(c) = ∏ (1 + p^e) over p^e ∥ c. Since b = 2^a c with c odd, D divides
 -- u, so D ∏ (1 + s) divides M = 2 b ∏ s. An odd prime outside c dividing M lies in S. By induction
 -- along the certificate list L, each entry divides D times the shifts of earlier entries (which lie
--- in S, so their shifts divide ∏ (1 + s)), hence divides M and lies in S. Then q^2 divides
--- D ∏_{x ∈ L} (1 + x), which divides M; q lies in S, and cancelling one q leaves q dividing
--- 2 b ∏ (S.erase q), which is impossible. So the set of exponents is empty.
+-- in S, so their shifts divide ∏ (1 + s)), hence divides M and lies in S. So X = D ∏_{x ∈ L} (1 + x)
+-- divides M. If q ∣ c, then q is prime to 2 * 2^a * ∏ s, so q^(v_q(c)+1) divides c: impossible.
+-- Otherwise q^2 divides M, q lies in S, and cancelling one q leaves q dividing 2 b ∏ (S.erase q),
+-- which is impossible. So the set of exponents is empty.
 
 -- Forced-prime obstruction: a certified core c has no completion.
 theorem forced_no_solution {c a : ℕ} {S : Finset ℕ} (hc : Odd c)
@@ -18,8 +19,10 @@ theorem forced_no_solution {c a : ℕ} {S : Finset ℕ} (hc : Odd c)
     (hL : ∀ i (h : i < L.length), L[i].Prime ∧ L[i] ≠ 2 ∧ ¬ L[i] ∣ c ∧
         L[i] ∣ (∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)) *
           ((L.take i).map (fun x => 1 + x)).prod)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqc : ¬ q ∣ c)
-    (hqd : q ^ 2 ∣ (∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)) *
+    (hq : q.Prime) (hq2 : q ≠ 2)
+    (hor : q ∣ c ∨ q ^ 2 ∣ (∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)) *
+          (L.map (fun x => 1 + x)).prod)
+    (hqv : q ^ (c.factorization q + 1) ∣ (∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)) *
           (L.map (fun x => 1 + x)).prod) : False := by
   set D := ∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p) with hD
   set M := (2 * (2 ^ a * c)) * ∏ p ∈ S, p with hM
@@ -84,9 +87,30 @@ theorem forced_no_solution {c a : ℕ} {S : Finset ℕ} (hc : Odd c)
         exact ih x (by rw [List.take_of_length_le (by omega)]; exact hx)
   have hLS : ∀ x ∈ L, x ∈ S := by
     intro x hx; exact allS L.length x (by rw [List.take_length]; exact hx)
+  have hXM : D * (L.map (fun x => 1 + x)).prod ∣ M :=
+    dvd_trans (mul_dvd_mul_left D (listdvd L hnd hLS)) hDM
+  by_cases hqc : q ∣ c
+  · -- q divides c: then q ∉ S and v_q(M) = v_q(c)
+    have hnot : ¬ q ∣ 2 * 2 ^ a * ∏ p ∈ S, p := by
+      intro h
+      rcases (Nat.Prime.dvd_mul hq).mp h with h | h
+      · rcases (Nat.Prime.dvd_mul hq).mp h with h | h
+        · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
+        · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h))
+      · obtain ⟨s, hs, hqs⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp h
+        have := (Nat.prime_dvd_prime_iff_eq hq (hSp s hs).1).mp hqs
+        exact (hSp s hs).2 (this ▸ dvd_mul_of_dvd_right hqc _)
+    have hcop : Nat.Coprime (q ^ (c.factorization q + 1)) (2 * 2 ^ a * ∏ p ∈ S, p) :=
+      Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hq).mpr hnot)
+    have hv : q ^ (c.factorization q + 1) ∣ c * (2 * 2 ^ a * ∏ p ∈ S, p) := by
+      have h := dvd_trans hqv hXM
+      have e : M = c * (2 * 2 ^ a * ∏ p ∈ S, p) := by rw [hM]; ring
+      rwa [e] at h
+    exact Nat.pow_succ_factorization_not_dvd hc0 hq (hcop.dvd_of_dvd_mul_right hv)
+  have hqd := hor.resolve_left hqc
   have hq2M : q * q ∣ M := by
     rw [← pow_two]
-    exact dvd_trans hqd (dvd_trans (mul_dvd_mul_left D (listdvd L hnd hLS)) hDM)
+    exact dvd_trans hqd hXM
   have hqS : q ∈ S := memS q hq hq2 hqc (dvd_trans (dvd_mul_right q q) hq2M)
   have hpp : q * q ∣ (2 * (2 ^ a * c) * ∏ s ∈ S.erase q, s) * q := by
     have h := hq2M
@@ -105,7 +129,7 @@ theorem forced_no_solution {c a : ℕ} {S : Finset ℕ} (hc : Odd c)
 open Finset in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R1.H1 := by
   unfold OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R1.H1
-  intro c hc _ _ _ ⟨L, q, hnd, hL, hq, hq2, hqc, hqd⟩
+  intro c hc _ _ _ ⟨L, q, hnd, hL, hq, hq2, hor, hqv⟩
   apply Set.finite_empty.subset
   rintro a ⟨-, S, -, -, hS, hE⟩
-  exact forced_no_solution hc hS hE L q hnd hL hq hq2 hqc hqd
+  exact forced_no_solution hc hS hE L q hnd hL hq hq2 hor hqv
