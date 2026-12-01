@@ -8,7 +8,7 @@ step closed. The status is computed from `reductions/` and `proofs/`:
 
 | Status | Steps |
 |---|---:|
-| proved | 13 |
+| proved | 15 |
 | reduced (status follows the children) | 36 |
 | **open leaves** | **61** |
 
@@ -104,3 +104,13 @@ the Aurifeuillian factorisation 2^(2d) + 1 = (2^d + 2^s + 1)(2^d + 1 − 2^s), s
 factor is ≡ 2 (mod 3) and prime to 5, so 3 gets a source r ≥ 4d + 1. Graham's weights from the
 proved odd case then give a bound below 2. The remaining H2 asks only about a whose odd primes are
 all ≡ 1 or 3 (mod 8). See `research/erdos1052-c25-frontier.md`.
+
+## Update (1 Dec 2026): Aurifeuillian kill for the core 11^e
+
+`R1.H2.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1` and `...H2.R1.H2.R1` split the two open 11^e leaves
+(a ≡ 2 (mod 4)) by the residues mod 8 of the odd primes of a. Both H1 are proved in Lean: when
+some odd prime d | a is ≡ 5 or 7 (mod 8), there is no solution. The argument is short and needs
+no weights. Since a ≡ 2 (mod 4), 5 ∈ P and 3 | 5 + 1. The Aurifeuillian factor of 2^(2d) + 1 that
+is prime to 5 is ≡ 2 (mod 3), so it gives a second simple prime r ≥ 4d + 1 with 3 | r + 1. Then
+9 divides ∏(p + 1) but not 2^(a+1) 11^e ∏ p. The same argument applies to any core prime to 3 and
+5, as long as the Aurifeuillian prime is not a prime of the core.
