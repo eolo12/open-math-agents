@@ -8,7 +8,7 @@ step closed. The status is computed from `reductions/` and `proofs/`:
 
 | Status | Steps |
 |---|---:|
-| proved | 15 |
+| proved | 17 |
 | reduced (status follows the children) | 36 |
 | **open leaves** | **61** |
 
@@ -114,3 +114,11 @@ no weights. Since a ≡ 2 (mod 4), 5 ∈ P and 3 | 5 + 1. The Aurifeuillian fact
 is prime to 5 is ≡ 2 (mod 3), so it gives a second simple prime r ≥ 4d + 1 with 3 | r + 1. Then
 9 divides ∏(p + 1) but not 2^(a+1) 11^e ∏ p. The same argument applies to any core prime to 3 and
 5, as long as the Aurifeuillian prime is not a prime of the core.
+
+## Update (1 Dec 2026): Aurifeuillian kill for the general cores z^e
+
+`R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H1.R1` and `...H4.R1.H2.R1` carve the Aurifeuillian class C
+out of the two open z^e leaves. C is: a ≡ 2 (mod 4) and some prime d | a with d ≡ 5 or 7 (mod 8)
+and z ∤ 2^(2d) + 1. Both H1 are proved in Lean with the same argument as for 11^e: 5 and the
+Aurifeuillian prime r ≠ z are both simple primes with 3 | p + 1. The excluded d are few: z | 2^(2d) + 1
+forces 4d | z − 1.
