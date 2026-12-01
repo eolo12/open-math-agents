@@ -8,7 +8,7 @@ step closed. The status is computed from `reductions/` and `proofs/`:
 
 | Status | Steps |
 |---|---:|
-| proved | 12 |
+| proved | 13 |
 | reduced (status follows the children) | 36 |
 | **open leaves** | **61** |
 
@@ -93,3 +93,14 @@ certified. The survivors are 3^2 (proved separately), 3^3, 3^4, 3^5,
 31^2, 139^2, 179^2, 181^2, 199^2 and 271^2. Among all odd powerful
 cores c < 10^6, 639 of 766 are certified. The open steps H2 now ask
 only about cores without a certificate.
+
+## Update (1 Dec 2026): Aurifeuillian kill for the core 5^2
+
+`R1.H2.R1.H1.R1.H2.R1.H1.R1.H2.R1` splits the open leaf (only repeated odd prime 5, 5^2 ∥ n,
+a ≡ 2 (mod 4), odd primes of a at least 971) by the residues mod 8 of the odd primes of a. Its
+H1 is proved in Lean (`tools/check.sh`: kernel accepted, axioms propext, Classical.choice,
+Quot.sound): if some odd prime d | a is ≡ 5 or 7 (mod 8), there is no solution. The proof uses
+the Aurifeuillian factorisation 2^(2d) + 1 = (2^d + 2^s + 1)(2^d + 1 − 2^s), s = (d + 1)/2. A
+factor is ≡ 2 (mod 3) and prime to 5, so 3 gets a source r ≥ 4d + 1. Graham's weights from the
+proved odd case then give a bound below 2. The remaining H2 asks only about a whose odd primes are
+all ≡ 1 or 3 (mod 8). See `research/erdos1052-c25-frontier.md`.
