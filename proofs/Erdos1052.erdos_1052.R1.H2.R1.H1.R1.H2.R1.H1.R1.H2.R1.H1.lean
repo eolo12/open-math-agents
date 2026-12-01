@@ -463,9 +463,9 @@ theorem a25_root {d : ℕ} (hd : d % 8 = 5 ∨ d % 8 = 7) :
     have hs' : s = 4 * k + 3 := by omega
     subst hs'
     have h1 : 2 ^ (8 * k + 5) % 15 = 2 := by
-      rw [pow_add, Nat.mul_mod, a25_pow256]
+      rw [pow_add, Nat.mul_mod, a25_pow256]; norm_num
     have h2 : 2 ^ (4 * k + 3) % 15 = 8 := by
-      rw [pow_add, Nat.mul_mod, a25_pow16]
+      rw [pow_add, Nat.mul_mod, a25_pow16]; norm_num
     have hX : (2 ^ (8 * k + 5) + 2 ^ (4 * k + 3) + 1) % 15 = 11 := by omega
     obtain ⟨r, hr, hrd, hr3⟩ := a25_exists_prime_two_mod_three (n := 2 ^ (8 * k + 5) +
       2 ^ (4 * k + 3) + 1) (by omega)
@@ -478,7 +478,7 @@ theorem a25_root {d : ℕ} (hd : d % 8 = 5 ∨ d % 8 = 7) :
     have hs' : s = 4 * (k + 1) := by omega
     subst hs'
     have h1 : 2 ^ (8 * k + 7) % 15 = 8 := by
-      rw [pow_add, Nat.mul_mod, a25_pow256]
+      rw [pow_add, Nat.mul_mod, a25_pow256]; norm_num
     have h2 := a25_pow16 (k + 1)
     have hY : (2 ^ (8 * k + 7) + 1 - 2 ^ (4 * (k + 1))) % 15 = 8 := by omega
     obtain ⟨r, hr, hrd, hr3⟩ := a25_exists_prime_two_mod_three (n := 2 ^ (8 * k + 7) + 1 -
@@ -496,7 +496,7 @@ theorem a25_root_big {r d : ℕ} (hr : r.Prime) (hd : d.Prime) (hd2 : d ≠ 2) (
     rintro rfl
     have h2 : 2 ∣ 2 ^ (2 * d) := dvd_pow_self 2 (by have := hd.two_le; omega)
     exact absurd ((Nat.dvd_add_right h2).mp hdvd) (by norm_num)
-  haveI := Fact.mk hr
+  have := Fact.mk hr
   have hz : (2 : ZMod r) ^ (2 * d) = -1 := by
     have := (ZMod.natCast_eq_zero_iff (2 ^ (2 * d) + 1) r).mpr hdvd
     push_cast at this
@@ -505,7 +505,7 @@ theorem a25_root_big {r d : ℕ} (hr : r.Prime) (hd : d.Prime) (hd2 : d ≠ 2) (
     rw [show 4 * d = 2 * d * 2 by ring, pow_mul, hz]
     norm_num
   have hne1 : (-1 : ZMod r) ≠ 1 := by
-    haveI : Fact (2 < r) := ⟨by have := hr.two_le; omega⟩
+    have : Fact (2 < r) := ⟨by have := hr.two_le; omega⟩
     exact ZMod.neg_one_ne_one
   set o := orderOf (2 : ZMod r) with ho
   have ho4d : o ∣ 4 * d := orderOf_dvd_of_pow_eq_one h4d
@@ -549,8 +549,10 @@ theorem a25_root_big {r d : ℕ} (hr : r.Prime) (hd : d.Prime) (hd2 : d ≠ 2) (
     have : ((2 : ℕ) : ZMod r) = 0 := by exact_mod_cast h
     have := (ZMod.natCast_eq_zero_iff 2 r).mp this
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp this))
-  rw [hu, hu4'] at hor
-  have := Nat.le_of_dvd (by have := hr.two_le; omega) hor
+  have h4 : d * 4 ∣ r - 1 := by rw [← hu4', ← hu]; exact hor
+  have h2r := hr.two_le
+  have h5 := Nat.le_of_dvd (by omega) h4
+  clear ho2d ho4d hor hu hu4 hu4' hdo
   omega
 
 /-- Steps 1 to 3 combined: every simple prime `p` with `3 ∣ p + 1` is at least `3885`. -/
@@ -588,9 +590,9 @@ theorem a25_three_source {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     rw [one_pow, ← pow_mul] at h
     rwa [show 2 * d * k = m by rw [hj, hk]; ring] at h
   have hrm := hrd.trans hdiv
+  have hrbig := a25_root_big hr hd hd2 (by omega) hr5 hrd
   have hrP : r ∈ P := a25_prime_dvd_lhs_mem hP E hr (by omega) hr5
     (Dvd.dvd.mul_right (Dvd.dvd.mul_right hrm _) _)
-  have hrbig := a25_root_big hr hd hd2 (by omega) hr5 hrd
   have hr31 : 3 ∣ r + 1 := by omega
   obtain ⟨-, -, F3, -⟩ := facts hP a25_hK E
   intro p hp h3
