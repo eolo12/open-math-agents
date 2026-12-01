@@ -14,7 +14,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1.H2 := by
   unfold OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1.H2
   intro c hc _ a S b u h5 _ _ hSp hE p r hp hr hpr hnot
   have hb : b = 2 ^ a * c := rfl
-  have hc0 : c ≠ 0 := by rintro rfl; exact (Nat.not_odd_iff_even.mpr even_zero) hc
+  have hc0 : c ≠ 0 := by rintro rfl; exact absurd hc (by decide)
   have h2a : (2 : ℕ) ^ a ≠ 0 := pow_ne_zero _ two_ne_zero
   have hb0 : b ≠ 0 := by rw [hb]; exact mul_ne_zero h2a hc0
   have hc2 : ¬ 2 ∣ c := by
@@ -48,7 +48,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1.H2 := by
         · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp
             (hq.dvd_of_dvd_pow h)) hq2
         · exact h
-    · obtain ⟨s, hs, hqs⟩ := (Prime.dvd_finset_prod_iff hq.prime _).mp h
+    · obtain ⟨s, hs, hqs⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp h
       have := (Nat.prime_dvd_prime_iff_eq hq (hSp s hs).1).mp hqs
       exact absurd (this ▸ hs) hqS
   have hcpos : 0 < c := Nat.pos_of_ne_zero hc0
@@ -72,7 +72,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1.H2 := by
       · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
         · exact hpodd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
         · exact (hSp p hpS).2 h
-      · obtain ⟨s, hs, hps⟩ := (Prime.dvd_finset_prod_iff hp.prime _).mp h
+      · obtain ⟨s, hs, hps⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp h
         have := (Nat.prime_dvd_prime_iff_eq hp (hSp s (Finset.mem_of_mem_erase hs)).1).mp hps
         exact (Finset.ne_of_mem_erase hs) this.symm
     · have hrc := key r hr (dvd_trans (dvd_mul_left r p) hpr) hrS

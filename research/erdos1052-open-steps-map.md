@@ -8,9 +8,9 @@ step closed. The status is computed from `reductions/` and `proofs/`:
 
 | Status | Steps |
 |---|---:|
-| proved | 8 |
+| proved | 9 |
 | reduced (status follows the children) | 36 |
-| **open leaves** | **62** |
+| **open leaves** | **61** |
 
 The two root reductions are:
 
@@ -44,7 +44,8 @@ The identity u * ∏_{q∈S}(1+q) = 2b * ∏_{q∈S} q then gives three cases:
   least 2. But v_p(2b * ∏ S) = 1, because p ∤ b and S consists of
   distinct primes. The hypotheses are inconsistent.
 
-This step is a candidate for a direct Lean proof. Closing it does not
+**Proved in Lean** (`proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R1.H2.lean`,
+kernel-checked, axioms propext, Classical.choice, Quot.sound). It does not
 close its parent, because the sibling R2.H2.R2.H1.R1.H1 is still open.
 
 ## What the computations in `research/` cover
@@ -60,7 +61,7 @@ the p-adic balance), but they are not progress along the tree.
 
 ## Where effort can count
 
-1. Prove R2.H2.R2.H1.R1.H2 in Lean (elementary, above).
+1. Done: R2.H2.R2.H1.R1.H2 is proved in Lean (above).
 2. Look for new reductions whose steps are true and checkable. For
    example, steps that fix the square-full part c, as for c = 9 in the
    proved R2.H2.R1.H1, can turn into finite computations for each
