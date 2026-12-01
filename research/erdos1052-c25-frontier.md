@@ -122,3 +122,23 @@ weight (4/3)(3886/3884) at 3, the Graham bound of the odd case becomes
 So no solution exists when a/2 has a prime factor ≡ 5 or 7 (mod 8). Only the classes where every
 prime of a/2 is ≡ 1 or 3 (mod 8) remain. In those classes, the same bound shows that 3 ∈ P (without
 3 the product is 1.4934) and that the source of 3 is a prime x < 451 with x ≡ 2 (mod 3).
+
+## Limits of the Aurifeuillian argument and the next lever (1 Dec 2026)
+
+* **Mod 3 is exhausted.** `research/upn_aurifeuille_primitive_mod3.py` computes the primitive parts
+  of both Aurifeuillian halves of Φ_{4e}(2), for every e built from two or three primes ≡ 1 or 3
+  (mod 8) below 60. With the 5 removed, every one is ≡ 1 (mod 3). Once every odd prime of a is
+  ≡ 1 or 3 (mod 8), no cyclotomic or Aurifeuillian factor of 2^a + 1 forces a prime ≡ 2 (mod 3).
+  The other ledgers forbid only the class −1 (mod ℓ) for ℓ = 5, 7, 13, ... Together with r ≡ 1
+  (mod 4) these classes generate the whole group of allowed residues, so no character argument
+  remains.
+* **Graham's m ≡ 2 (mod 4) proof as a template for the cores z^e.** For a core z^e with
+  z ∉ {3, 5} and a ≡ 2 (mod 4), the ledgers are those of Graham's case 3: 5 ∈ P, 3 ∈ P with source
+  5, no p ≡ 2 (mod 3) other than 5, and no p ≡ 4 (mod 5). The equation differs from Graham's only
+  by the factor (1 + z^e)/z^e ≈ 1 and by the extra leaves q = 2^k z^j − 1. Graham's three weight
+  bounds for this case (`case3_ii`, `case3_iii`, `case3_iv` in `reductions/...R2.H2.R1.lean`) are
+  1.9866, 1.9900 and 1.9961 against 2, leaving margins of 0.67 %, 0.50 % and 0.19 %. Porting them
+  with `master_gen` (N = {z}) would close every a ≡ 2 (mod 4) for the cores whose z-leaves weigh
+  less than the margin, roughly z beyond 10^3. The sub-arguments that exclude 31 and 127 in cases
+  iii and iv must be checked again, because z can also be a source. For z = 11 the z-leaf
+  43 = 4·11 − 1 already weighs about 1.025, so this route does not close the 11^e leaves.
