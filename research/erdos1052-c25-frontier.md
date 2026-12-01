@@ -142,3 +142,18 @@ prime of a/2 is ≡ 1 or 3 (mod 8) remain. In those classes, the same bound show
   less than the margin, roughly z beyond 10^3. The sub-arguments that exclude 31 and 127 in cases
   iii and iv must be checked again, because z can also be a source. For z = 11 the z-leaf
   43 = 4·11 − 1 already weighs about 1.025, so this route does not close the 11^e leaves.
+
+## The global property (★) is false (test in research/upn_star_mod3_test.py)
+
+(★): for odd t, (4^t + 1)/5 has a prime factor ≡ 2 (mod 3).
+
+(★) for t = a/2 large would close the residual classes of the cores 25, 11^e and z^e by the
+argument already proved in Lean. The Aurifeuillian argument proves (★) when t has a prime
+≡ 5 or 7 (mod 8). The test covers odd t < 140 whose primes are all ≡ 1 or 3 (mod 8).
+(★) fails, with every prime factor ≡ 1 (mod 3), for t = 3, 9, 11, 19, 27, 33, 57, 81, 89, 99.
+Example: t = 11, (4^11 + 1)/5 = 397 · 2113. Factoring timed out for t = 113 and 137.
+
+So no argument modulo 3, local or global, can close those classes. Heuristically (★) fails
+infinitely often, whenever the two primitive Aurifeuillian halves have few prime factors. A proof
+for these classes must use the full balance of the forced closure (abundance together with
+exactness), which is the core of the conjecture itself.
