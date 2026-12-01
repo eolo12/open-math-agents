@@ -80,3 +80,27 @@ exactness argument, such as the 2-adic sum Σ v2(p + 1) = a, ledgers modulo 7 or
 forced chain of a prime Q ≡ 5 (mod 8) of 2^a + 1.
 A parity check modulo 3 gives only r_x · (−1)^(v2(x+1) + |P|) = 1, where x is the source of 3 and
 r_x is the residue of (x + 1)/(3 · 2^v2(x+1)). That fixes the parity of |P| and is no contradiction.
+
+## The three exactness candidates (checked by hand)
+
+1. **The 2-adic sum adds nothing.** Every prime of P has exactly one source: 2^a + 1 for the
+   roots R (the primes of (2^a + 1)/5), 26 for 13, and q + 1 for every other prime, with q in P.
+   Each q in P satisfies q + 1 = 2^(w_q) ∏(children), times 5 for the single 5-holder. Taking
+   log2 and summing over P gives
+   Σ log2(1 + 1/q) + log2((2^a + 1)/5) + log2 13 = Σ w_q + log2 5.
+   With Σ w_q = a, this is exactly the abundance equation ∏(1 + 1/q) = (25/13) 2^a/(2^a + 1).
+   The 2-adic sum is therefore equivalent to the size equation, and it cannot close the four
+   structures.
+2. **The ledgers for 3, 7, 13, 31 and 61 constrain only the large primes.** No large p in P is
+   ≡ 2 (mod 3), ≡ −1 (mod 7, 13 or 31), or has 61 | p + 1 (unless it is the source of 61). At
+   most one or two large p have v2(p + 1) even, each using the 5 slot or the unique p ≡ 2 (mod 3).
+   These conditions remove large primes but never force a contradiction, because the large primes
+   are not enumerated: only their total weight, about 1 + 6·10^-4, is fixed.
+3. **The prime Q ≡ 5 (mod 8) of 2^a + 1.** Q + 1 = 2m with m ≡ 3 (mod 4), so Q has a child
+   r ≡ 3 (mod 4) in P. In every structure some small prime ≡ 3 (mod 4) still waits for a source:
+   127 or 47 in the first, 43 in the second, 127 in the third and fourth. Q can be that source,
+   so no contradiction follows.
+
+Conclusion: closing the leaf needs a global argument on the primes of 2^a + 1, for example a
+lower bound on ∏(1 + 1/r) over their forced descendants that is incompatible with the remaining
+weight 1 + 6·10^-4. None of the local tools tried here gives one.
