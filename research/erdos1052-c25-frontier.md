@@ -104,3 +104,21 @@ r_x is the residue of (x + 1)/(3 · 2^v2(x+1)). That fixes the parity of |P| and
 Conclusion: closing the leaf needs a global argument on the primes of 2^a + 1, for example a
 lower bound on ∏(1 + 1/r) over their forced descendants that is incompatible with the remaining
 weight 1 + 6·10^-4. None of the local tools tried here gives one.
+
+## New: the Aurifeuillian kill (reduction R1.H2.R1.H1.R1.H2.R1.H1.R1.H2.R1)
+
+For t odd and s = (t + 1)/2:
+
+  2^(2t) + 1 = (2^t + 2^s + 1)(2^t + 1 − 2^s).
+
+Modulo 15, the factor prime to 5 is ≡ 2 (mod 3) exactly when t ≡ 5 or 7 (mod 8). In that case
+2^(2t) + 1 has a prime factor r ≡ 2 (mod 3), r ≠ 5. Its multiplicative order is 4t' for some
+t' | t with t' > 1, so r ≥ 3885 in the leaf. Apply this to any prime d | a/2 with d ≡ 5 or 7
+(mod 8), using 2^(2d) + 1 | 2^a + 1. Then 3 ∈ P, and its only source is r ≥ 3885. With the
+weight (4/3)(3886/3884) at 3, the Graham bound of the odd case becomes
+
+  (1 + 2^-43)(26/25)(800/729)·β3·(16/13)(256/243)(1280/1269)(2048/2047) ≈ 1.9922 < 2.
+
+So no solution exists when a/2 has a prime factor ≡ 5 or 7 (mod 8). Only the classes where every
+prime of a/2 is ≡ 1 or 3 (mod 8) remain. In those classes, the same bound shows that 3 ∈ P (without
+3 the product is 1.4934) and that the source of 3 is a prime x < 451 with x ≡ 2 (mod 3).
